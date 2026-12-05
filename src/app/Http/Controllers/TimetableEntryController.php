@@ -25,13 +25,15 @@ class TimetableEntryController extends Controller
             // 同じ曜日・時限はテーブルの unique 制約で弾かれるので、先にエラーメッセージで知らせる
             'day' => ['required', 'integer', 'between:1,5',
                 Rule::unique('timetable_entries')->where('period', $request->input('period'))],
-            'period' => ['required', 'integer', 'between:1,5'],
+            'period' => ['required', 'integer', 'between:1,6'],
             'title' => ['required', 'string', 'max:255'],
             'room' => ['nullable', 'string', 'max:255'],
         ], [
             'required' => ':attributeを入力してください。',
-            'integer' => ':attributeは数字で入力してください。',
-            'between' => ':attributeは:minから:maxの間で入力してください。',
+            'day.integer' => '曜日は1～5で入力してください。',
+            'period.integer' => '時限は1～6で入力してください。',
+            'day.between' => '曜日は1から5の間で入力してください。',
+            'period.between' => '時限は1から6の間で入力してください。',
             'max' => ':attributeは:max文字以内で入力してください。',
             'day.unique' => 'その曜日・時限にはすでに授業が登録されています。',
         ], [
@@ -42,6 +44,41 @@ class TimetableEntryController extends Controller
         ]);
 
         TimetableEntry::create($validated);
+
+        return redirect('/entries');
+    }
+
+    public function edit($id)
+    {
+        $timetableEntry = TimetableEntry::findOrFail($id);
+        return view('entries.edit', compact('timetableEntry'));
+    }
+
+    public function update(Request $request, $id)
+    {
+        $timetableEntry = TimetableEntry::findOrFail($id);
+
+        $validated = $request->validate([
+            
+            'title' => ['required', 'string', 'max:255'],
+            'room' => ['nullable', 'string', 'max:255'],
+        ], [
+            'required' => ':attributeを入力してください。',
+            'max' => ':attributeは:max文字以内で入力してください。',
+        ], [
+            'title' => '授業名',
+            'room' => '教室',
+        ]);
+
+        $timetableEntry->update($validated);
+
+        return redirect('/entries');
+    }
+
+    public function destroy($id)
+    {
+        $timetableEntry = TimetableEntry::findOrFail($id);
+        $timetableEntry->delete();
 
         return redirect('/entries');
     }
