@@ -21,32 +21,19 @@
     <form method="POST" action="/entries" class="space-y-3" novalidate>
       @csrf
       <div>
-        <label for="day">曜日（1〜5）</label>
-        <input type="number" id="day" name="day" min="1" max="5" value="{{ old('day') }}" required class="border">
-      @error('day')
-        <p class="text-red-600">{{ $message }}</p>
-      @enderror
-      </div>
-      <div>
-        <label for="period">時限（1〜6）</label>
-        <input type="number" id="period" name="period" min="1" max="6" value="{{ old('period') }}" required class="border">
-      @error('period')
-        <p class="text-red-600">{{ $message }}</p>
-      @enderror
-      </div>
-      <div>
-        <label for="title">授業名</label>
-        <input type="text" id="title" name="title" value="{{ old('title') }}" required class="border">
-      @error('title')
-        <p class="text-red-600">{{ $message }}</p>
-      @enderror
-      </div>
-      <div>
-        <label for="room">教室</label>
-        <input type="text" id="room" name="room" value="{{ old('room') }}" class="border">
-      @error('room')
-        <p class="text-red-600">{{ $message }}</p>
-      @enderror
+        <label for="course_id" class="block mb-1">授業を選択</label>
+        <select name="course_id" id="course_id" class="border px-2 py-1 w-full">
+          @php
+            $days = ['1' => '月', '2' => '火', '3' => '水', '4' => '木', '5' => '金'];
+          @endphp
+          @foreach ($courses as $course)
+            <option value="{{ $course->id }}">{{ $days[$course->day] }} {{ $course->period }}限 - {{ $course->name }} ({{ $course->teacher }})</option>
+          @endforeach
+        </select>
+        @error('course_id')
+          <p class="text-red-600">{{ $message }}</p>
+        @enderror
+
       </div>
       <button type="submit" class="border px-4 py-1">登録する</button>
     </form>
