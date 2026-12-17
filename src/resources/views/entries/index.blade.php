@@ -10,12 +10,14 @@
   <div class="container mx-auto p-4">
     <h1 class="text-2xl font-bold mb-4">わたしの時間割づくり</h1>
     <a href="/entries/create" class="underline">授業を登録する</a>
+    <a href="/courses" class="underline ml-4">授業一覧へ</a>
     <table class="min-w-full bg-white">
       <thead>
         <tr>
             <th>曜日</th>
             <th>時限</th>
             <th>授業名</th>
+            <th>担当教員</th>
             <th>教室</th>
             <th>操作</th>
         </tr>
@@ -23,12 +25,12 @@
     <tbody>
         @forelse ($timetableEntries as $entry)
             <tr>
-                <td>{{ $entry->day }}</td>
-                <td>{{ $entry->period }}</td>
-                <td>{{ $entry->title }}</td>
-                <td>{{ $entry->room }}</td>
+                <td>{{ $entry->course->day }}</td>
+                <td>{{ $entry->course->period }}</td>
+                <td>{{ $entry->course->name }}</td>
+                <td>{{ $entry->course->teacher }}</td>
+                <td>{{ $entry->course->room }}</td>
                 <td>
-                    <a href="/entries/{{ $entry->id }}/edit">編集</a>
                     <form method="POST" action="/entries/{{ $entry->id }}" style="display:inline;">
                         @csrf
                         @method('DELETE')
@@ -38,7 +40,7 @@
             </tr>
         @empty
             <tr>
-                <td colspan="5">まだ授業が登録されていません。</td>
+                <td colspan="6">まだ授業が登録されていません。</td>
             </tr>
         @endforelse 
     </tbody>
